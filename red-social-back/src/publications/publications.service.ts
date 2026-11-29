@@ -11,12 +11,15 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreatePublicationDto } from './dto/create-publication.dto';
 import { QueryPublicationsDto } from './dto/query-publications.dto';
 import { Publication, PublicationDocument } from './schemas/publication.schema';
+import { ActivityService } from '../activity/activity.service';
 
 @Injectable()
 export class PublicationsService {
   constructor(
     @InjectModel(Publication.name) private publicationModel: Model<PublicationDocument>,
     private cloudinaryService: CloudinaryService,
+    // SPRINT 5: para guardar la fecha de cada me gusta
+    private activityService: ActivityService,
   ) {}
 
   // SPRINT 2: alta de publicación relacionada al usuario del token
@@ -138,6 +141,9 @@ export class PublicationsService {
       throw new ConflictException('Ya le diste me gusta a esta publicación'); // 409
     }
 
+    // SPRINT 5: se guarda la fecha del me gusta (para la estadística "me gusta por día")
+    await this.activityService.registrarMeGusta(id, userId);
+
     return { message: 'Me gusta agregado', cantidadMeGusta: updated.meGusta.length };
   }
 
@@ -155,6 +161,9 @@ export class PublicationsService {
       await this.findActiveOrFail(id); // si no existe, lanza 404
       throw new BadRequestException('No habías dado me gusta a esta publicación'); // 400
     }
+
+    // SPRINT 5: se borra el registro con fecha de ese me gusta
+    await this.activityService.quitarMeGusta(id, userId);
 
     return { message: 'Me gusta quitado', cantidadMeGusta: updated.meGusta.length };
   }

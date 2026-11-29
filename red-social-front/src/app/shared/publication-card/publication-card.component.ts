@@ -33,6 +33,11 @@ export class PublicationCardComponent {
 
   // Solo el autor ve el botón de eliminar (el administrador se agrega en el Sprint 4)
     esMia = computed(() => this.publicacion().usuario._id === this.auth.usuario()?._id);
+
+  // SPRINT 5: al hacer click en la foto o el nombre del autor se abre su perfil
+  // (si el autor soy yo, se abre "Mi perfil")
+  enlaceAutor = computed(() => (this.esMia() ? ['/perfil'] : ['/perfil', this.publicacion().usuario._id]));
+  
   // SPRINT 4: el administrador puede dar de baja cualquier publicación
   esAdmin = computed(() => this.auth.usuario()?.perfil === 'administrador');
   puedeEliminar = computed(() => this.esMia() || this.esAdmin());

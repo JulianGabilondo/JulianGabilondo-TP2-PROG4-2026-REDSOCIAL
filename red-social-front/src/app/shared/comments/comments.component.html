@@ -35,13 +35,16 @@
     @for (c of comentarios(); track c._id) {
       <article class="comentario">
         <header class="comentario-cabecera">
-          @if (c.usuario.fotoPerfil) {
-            <img class="avatar avatar-chico" [src]="c.usuario.fotoPerfil" alt="Foto de {{ c.usuario.nombre }}" />
-          } @else {
-            <div class="avatar avatar-chico">{{ c.usuario.nombre.charAt(0) }}{{ c.usuario.apellido.charAt(0) }}</div>
-          }
+                    <!-- SPRINT 5: la foto y el nombre llevan al perfil de quien comentó -->
+          <a class="enlace-autor" [routerLink]="enlaceAutor(c)" [attr.aria-label]="'Ver el perfil de ' + c.usuario.nombre">
+            @if (c.usuario.fotoPerfil) {
+              <img class="avatar avatar-chico" [src]="c.usuario.fotoPerfil" alt="Foto de {{ c.usuario.nombre }}" />
+            } @else {
+              <div class="avatar avatar-chico">{{ c.usuario.nombre.charAt(0) }}{{ c.usuario.apellido.charAt(0) }}</div>
+            }
+          </a>
           <div class="publicacion-autor">
-            <strong>{{ c.usuario.nombre }} {{ c.usuario.apellido }}</strong>
+            <strong><a class="enlace-autor" [routerLink]="enlaceAutor(c)">{{ c.usuario.nombre }} {{ c.usuario.apellido }}</a></strong>
             <span>
               &#64;{{ c.usuario.nombreUsuario }} · {{ c.createdAt | tiempoRelativo }}
               <!-- Un comentario editado anuncia que fue editado -->

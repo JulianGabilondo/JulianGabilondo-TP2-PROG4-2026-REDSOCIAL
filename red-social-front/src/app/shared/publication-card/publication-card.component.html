@@ -2,14 +2,17 @@
 
 <article class="publicacion" [class.grande]="grande()">
   <header class="publicacion-cabecera">
-    @if (p.usuario.fotoPerfil) {
-      <img class="avatar avatar-chico" [src]="p.usuario.fotoPerfil" alt="Foto de {{ p.usuario.nombre }}" />
-    } @else {
-      <div class="avatar avatar-chico">{{ p.usuario.nombre.charAt(0) }}{{ p.usuario.apellido.charAt(0) }}</div>
-    }
+       <!-- SPRINT 5: la foto y el nombre llevan al perfil del autor -->
+    <a class="enlace-autor" [routerLink]="enlaceAutor()" [attr.aria-label]="'Ver el perfil de ' + p.usuario.nombre">
+      @if (p.usuario.fotoPerfil) {
+        <img class="avatar avatar-chico" [src]="p.usuario.fotoPerfil" alt="Foto de {{ p.usuario.nombre }}" />
+      } @else {
+        <div class="avatar avatar-chico">{{ p.usuario.nombre.charAt(0) }}{{ p.usuario.apellido.charAt(0) }}</div>
+      }
+    </a>
 
     <div class="publicacion-autor">
-      <strong>{{ p.usuario.nombre }} {{ p.usuario.apellido }}</strong>
+      <strong><a class="enlace-autor" [routerLink]="enlaceAutor()">{{ p.usuario.nombre }} {{ p.usuario.apellido }}</a></strong>
       <span>&#64;{{ p.usuario.nombreUsuario }} · {{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
     </div>
 

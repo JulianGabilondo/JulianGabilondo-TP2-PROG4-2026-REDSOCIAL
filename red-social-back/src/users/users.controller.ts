@@ -23,13 +23,18 @@ import { imageUploadOptions } from '../common/image-upload.options';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UsersService } from './users.service';
+import { ActivityService } from '../activity/activity.service';
 
 // Todas las rutas de usuarios exigen token válido (401 si no). Las de administración
 // (SPRINT 4) exigen además que el token sea de un administrador (403 si no).
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+    constructor(
+    private usersService: UsersService,
+    // SPRINT 5: para registrar las visitas a los perfiles
+    private activityService: ActivityService,
+  ) {}
 
   // GET /api/users/me: datos actuales del usuario logueado
   @Get('me')
@@ -61,6 +66,17 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   findAll() {
     return this.usersService.findAll();
+  }
+
+  // SPRINT 5: GET /api/users/:id  (perfil de otro usuario, para cualquier usuario logueado).
+  // IMPORTANTE: va después de "me", si no "me" se interpretaría como un :id.
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  async findOne(@Param() { id }: IdParamDto, @Req() req: { user: JwtUser }) {
+    const user = await this.usersService.findForProfile(id, req.user.role);
+    // Se registra la visita (si quien mira es el mismo dueño del perfil, no cuenta)
+    await this.activityService.registrarVisita(id, req.user.userId);
+    return this.usersService.toResponse(user);
   }
 
   // SPRINT 4: POST /api/users  (alta de un usuario con el perfil elegido, solo administrador)

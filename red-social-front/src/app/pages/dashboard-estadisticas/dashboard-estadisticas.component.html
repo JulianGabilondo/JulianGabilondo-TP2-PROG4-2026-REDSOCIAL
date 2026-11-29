@@ -25,3 +25,28 @@
   [horizontal]="true"
   [fuente]="comentariosPorPublicacion"
 />
+
+<!-- SPRINT 5 -->
+<app-stat-card
+  titulo="Ingresos por usuario"
+  descripcion="Cantidad de veces que cada usuario inició sesión en el lapso elegido (se cuenta desde que se registran los ingresos)."
+  tipo="doughnut"
+  nombreDatos="Ingresos"
+  [fuente]="ingresosPorUsuario"
+/>
+
+<app-stat-card
+  titulo="Visitas a mi perfil"
+  descripcion="Cantidad de veces que otros usuarios visitaron tu perfil, día por día. Tus propias visitas no cuentan."
+  tipo="bar"
+  nombreDatos="Visitas"
+  [fuente]="visitasAMiPerfil"
+/>
+
+<app-stat-card
+  titulo="Me gusta otorgados por día"
+  descripcion="Cantidad de me gusta dados en el lapso elegido, día por día (se cuenta desde que se registra la fecha de cada me gusta)."
+  tipo="line"
+  nombreDatos="Me gusta"
+  [fuente]="meGustaPorDia"
+/>

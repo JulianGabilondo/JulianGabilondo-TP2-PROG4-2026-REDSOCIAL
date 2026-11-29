@@ -1,21 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { Comentario, CommentsService } from '../../core/comments.service';
 import { mensajeError } from '../../core/http-errors';
-import { ModalComponent, ModalDatos } from '../modal/modal.component';
 import { LimiteCaracteresDirective } from '../directives/limite-caracteres.directive';
+import { ModalComponent, ModalDatos } from '../modal/modal.component';
 import { TiempoRelativoPipe } from '../pipes/tiempo-relativo.pipe';
 
 // SPRINT 3: comentarios de una publicación.
-// - Los más recientes van primero, uno debajo del otro.
-// - La primera carga trae pocos; el botón "Cargar más" trae los siguientes sin perder los anteriores.
-// - El autor de un comentario puede editarlo; un comentario editado muestra "(editado)".
 @Component({
   selector: 'app-comments',
   standalone: true,
-  imports: [ReactiveFormsModule, TiempoRelativoPipe, LimiteCaracteresDirective, ModalComponent],
+  imports: [ReactiveFormsModule, RouterLink, TiempoRelativoPipe, LimiteCaracteresDirective, ModalComponent],
   templateUrl: './comments.component.html',
 })
 export class CommentsComponent implements OnInit {
@@ -62,7 +60,12 @@ export class CommentsComponent implements OnInit {
     return c.usuario._id === this.auth.usuario()?._id;
   }
 
-  // Primera carga: solo una cantidad limitada de comentarios
+  // SPRINT 5: al hacer click en la foto o el nombre de quien comentó se abre su perfil
+  // (si es el propio usuario, se abre "Mi perfil")
+  enlaceAutor(c: Comentario): string[] {
+    return this.esMio(c) ? ['/perfil'] : ['/perfil', c.usuario._id];
+  }
+
   cargarInicial() {
     this.cargando.set(true);
     this.errorCarga.set('');
@@ -79,7 +82,6 @@ export class CommentsComponent implements OnInit {
     });
   }
 
-  // "Cargar más": se piden los siguientes (offset = los que ya están cargados) y se AGREGAN al final
   cargarMas() {
     if (this.cargandoMas()) return;
     this.cargandoMas.set(true);
@@ -99,7 +101,6 @@ export class CommentsComponent implements OnInit {
       });
   }
 
-  // Escribe un comentario nuevo
   enviar() {
     if (this.nuevo.invalid) {
       this.nuevo.markAsTouched();
@@ -109,7 +110,6 @@ export class CommentsComponent implements OnInit {
     this.enviando.set(true);
     this.servicio.crear(this.publicacionId(), this.nuevo.value).subscribe({
       next: (comentario) => {
-        // El nuevo es el más reciente: va arriba. El "total" sube para que "Cargar más" siga bien.
         this.comentarios.update((lista) => [comentario, ...lista]);
         this.total.update((t) => t + 1);
         this.nuevo.reset('');
@@ -122,7 +122,6 @@ export class CommentsComponent implements OnInit {
     });
   }
 
-  // ---------- Edición ----------
   empezarEdicion(c: Comentario) {
     this.edicion.setValue(c.mensaje);
     this.edicion.markAsUntouched();
@@ -142,7 +141,6 @@ export class CommentsComponent implements OnInit {
     this.guardandoEdicion.set(true);
     this.servicio.editar(this.publicacionId(), c._id, this.edicion.value).subscribe({
       next: (actualizado) => {
-        // Se reemplaza el comentario en la lista; ahora trae modificado: true
         this.comentarios.update((lista) => lista.map((x) => (x._id === actualizado._id ? actualizado : x)));
         this.guardandoEdicion.set(false);
         this.editandoId.set(null);

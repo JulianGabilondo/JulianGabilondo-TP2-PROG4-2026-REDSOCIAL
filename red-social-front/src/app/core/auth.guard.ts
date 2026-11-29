@@ -16,8 +16,8 @@ export const authGuard: CanActivateFn = (_route, state) => {
   }
 
   if (!auth.sesionValidada) {
-    // "destino" es la pantalla que se quería abrir (por ejemplo /publicaciones o /perfil)
-    return router.createUrlTree(['/'], { queryParams: { destino: state.url } });
+    // SPRINT 5: la pantalla de carga ahora tiene su propia ruta ("/cargando")
+    return router.createUrlTree(['/cargando'], { queryParams: { destino: state.url } });
   }
 
   return true;

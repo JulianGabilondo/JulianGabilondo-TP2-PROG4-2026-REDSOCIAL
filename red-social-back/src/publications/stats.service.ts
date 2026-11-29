@@ -1,6 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
+import { Ingreso, IngresoDocument } from '../activity/schemas/ingreso.schema';
+import { MeGusta, MeGustaDocument } from '../activity/schemas/me-gusta.schema';
+import { Visita, VisitaDocument } from '../activity/schemas/visita.schema';
 import { QueryStatsDto } from './dto/query-stats.dto';
 import { Comentario, ComentarioDocument } from './schemas/comentario.schema';
 import { Publication, PublicationDocument } from './schemas/publication.schema';
@@ -17,6 +20,10 @@ export class StatsService {
   constructor(
     @InjectModel(Publication.name) private publicationModel: Model<PublicationDocument>,
     @InjectModel(Comentario.name) private comentarioModel: Model<ComentarioDocument>,
+    // SPRINT 5: registros de actividad
+    @InjectModel(Ingreso.name) private ingresoModel: Model<IngresoDocument>,
+    @InjectModel(Visita.name) private visitaModel: Model<VisitaDocument>,
+    @InjectModel(MeGusta.name) private meGustaModel: Model<MeGustaDocument>,
   ) {}
 
   // SPRINT 4: cantidad de publicaciones realizadas por cada usuario en un lapso de tiempo
@@ -54,26 +61,11 @@ export class StatsService {
       { $match: { activo: true, createdAt: { $gte: desde, $lte: hasta } } },
       { $lookup: { from: 'publications', localField: 'publicacion', foreignField: '_id', as: 'pub' } },
       { $match: { 'pub.activo': true } },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: DESFASE } },
-          cantidad: { $sum: 1 },
-        },
-      },
+      { $group: { _id: this.dia(), cantidad: { $sum: 1 } } },
       { $project: { _id: 0, fecha: '$_id', cantidad: 1 } },
     ]);
 
-    // Se completan con 0 los días sin comentarios, para que el gráfico de líneas no tenga saltos
-    const porFecha = new Map(resultado.map((r) => [r.fecha, r.cantidad]));
-    const formato = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: ZONA_HORARIA }); // YYYY-MM-DD
-    const data: { fecha: string; cantidad: number }[] = [];
-    for (let t = desde.getTime(); t <= hasta.getTime(); t += DIA) {
-      const fecha = formato(new Date(t));
-      data.push({ fecha, cantidad: porFecha.get(fecha) ?? 0 });
-    }
-
-    const total = data.reduce((suma, d) => suma + d.cantidad, 0);
-    return { desde, hasta, total, data };
+    return this.completarDias(resultado, desde, hasta);
   }
 
   // SPRINT 4: cantidad de comentarios en cada publicación en un lapso de tiempo
@@ -93,6 +85,88 @@ export class StatsService {
     ]);
 
     return { desde, hasta, data };
+  }
+
+  // SPRINT 5: cantidad de ingresos (login) de cada usuario en un lapso de tiempo.
+  // Solo hay datos desde que se agregó el registro de ingresos.
+  async ingresosPorUsuario(query: QueryStatsDto) {
+    const { desde, hasta } = this.rango(query);
+
+    const data: { cantidad: number }[] = await this.ingresoModel.aggregate([
+      { $match: { createdAt: { $gte: desde, $lte: hasta } } },
+      { $group: { _id: '$usuario', cantidad: { $sum: 1 } } },
+      { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'usuario' } },
+      { $unwind: '$usuario' },
+      {
+        $project: {
+          _id: 0,
+          usuarioId: '$_id',
+          nombreUsuario: '$usuario.nombreUsuario',
+          nombre: '$usuario.nombre',
+          apellido: '$usuario.apellido',
+          cantidad: 1,
+        },
+      },
+      { $sort: { cantidad: -1, nombreUsuario: 1 } },
+    ]);
+
+    const total = data.reduce((suma, d) => suma + d.cantidad, 0);
+    return { desde, hasta, total, data };
+  }
+
+  // SPRINT 5: visitas al perfil del usuario que consulta (el administrador logueado), día por día.
+  // Solo cuentan las visitas de OTROS usuarios.
+  async visitasAMiPerfil(query: QueryStatsDto, usuarioId: string) {
+    const { desde, hasta } = this.rango(query);
+
+    const resultado: { fecha: string; cantidad: number }[] = await this.visitaModel.aggregate([
+      {
+        $match: {
+          visitado: new Types.ObjectId(usuarioId),
+          $expr: { $ne: ['$visitante', '$visitado'] }, // por si hubiera una visita propia
+          createdAt: { $gte: desde, $lte: hasta },
+        },
+      },
+      { $group: { _id: this.dia(), cantidad: { $sum: 1 } } },
+      { $project: { _id: 0, fecha: '$_id', cantidad: 1 } },
+    ]);
+
+    return this.completarDias(resultado, desde, hasta);
+  }
+
+  // SPRINT 5: cantidad de me gusta otorgados por día. Solo cuentan los me gusta que siguen vigentes,
+  // de publicaciones activas, y solo desde que se guarda la fecha de cada me gusta.
+  async meGustaPorDia(query: QueryStatsDto) {
+    const { desde, hasta } = this.rango(query);
+
+    const resultado: { fecha: string; cantidad: number }[] = await this.meGustaModel.aggregate([
+      { $match: { createdAt: { $gte: desde, $lte: hasta } } },
+      { $lookup: { from: 'publications', localField: 'publicacion', foreignField: '_id', as: 'pub' } },
+      { $match: { 'pub.activo': true } },
+      { $group: { _id: this.dia(), cantidad: { $sum: 1 } } },
+      { $project: { _id: 0, fecha: '$_id', cantidad: 1 } },
+    ]);
+
+    return this.completarDias(resultado, desde, hasta);
+  }
+
+  // Expresión de Mongo que convierte createdAt en el día "YYYY-MM-DD" (hora argentina)
+  private dia() {
+    return { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: DESFASE } };
+  }
+
+  // Completa con 0 los días sin datos, para que los gráficos por día no tengan saltos
+  private completarDias(resultado: { fecha: string; cantidad: number }[], desde: Date, hasta: Date) {
+    const porFecha = new Map(resultado.map((r) => [r.fecha, r.cantidad]));
+    const formato = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: ZONA_HORARIA }); // YYYY-MM-DD
+    const data: { fecha: string; cantidad: number }[] = [];
+    for (let t = desde.getTime(); t <= hasta.getTime(); t += DIA) {
+      const fecha = formato(new Date(t));
+      data.push({ fecha, cantidad: porFecha.get(fecha) ?? 0 });
+    }
+
+    const total = data.reduce((suma, d) => suma + d.cantidad, 0);
+    return { desde, hasta, total, data };
   }
 
   // Convierte las fechas "from" y "to" (YYYY-MM-DD) en el inicio del primer día y el fin del último,
