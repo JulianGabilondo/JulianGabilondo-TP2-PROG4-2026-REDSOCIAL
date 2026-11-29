@@ -11,10 +11,22 @@ export interface PublicacionesPorUsuario {
   cantidad: number;
 }
 
-export interface ComentariosPorDia {
-  fecha: string; // YYYY-MM-DD
+// SPRINT 5: ingresos (login) de un usuario
+export interface IngresosPorUsuario {
+  usuarioId: string;
+  nombreUsuario: string;
+  nombre: string;
+  apellido: string;
   cantidad: number;
 }
+
+// SPRINT 5: una cantidad en un día (fecha "YYYY-MM-DD")
+export interface CantidadPorDia {
+  fecha: string;
+  cantidad: number;
+}
+
+export type ComentariosPorDia = CantidadPorDia;
 
 export interface ComentariosPorPublicacion {
   publicacionId: string;
@@ -34,14 +46,35 @@ export class StatsService {
     });
   }
 
-  comentariosPorDia(desde: string, hasta: string): Observable<{ total: number; data: ComentariosPorDia[] }> {
-    return this.http.get<{ total: number; data: ComentariosPorDia[] }>(`${this.api}/comments-by-day`, {
+  comentariosPorDia(desde: string, hasta: string): Observable<{ total: number; data: CantidadPorDia[] }> {
+    return this.http.get<{ total: number; data: CantidadPorDia[] }>(`${this.api}/comments-by-day`, {
       params: this.rango(desde, hasta),
     });
   }
 
   comentariosPorPublicacion(desde: string, hasta: string): Observable<{ data: ComentariosPorPublicacion[] }> {
     return this.http.get<{ data: ComentariosPorPublicacion[] }>(`${this.api}/comments-by-publication`, {
+      params: this.rango(desde, hasta),
+    });
+  }
+
+  // SPRINT 5: cantidad de ingresos (login) por usuario
+  ingresosPorUsuario(desde: string, hasta: string): Observable<{ total: number; data: IngresosPorUsuario[] }> {
+    return this.http.get<{ total: number; data: IngresosPorUsuario[] }>(`${this.api}/logins-by-user`, {
+      params: this.rango(desde, hasta),
+    });
+  }
+
+  // SPRINT 5: visitas a MI perfil de otros usuarios, día por día
+  visitasAMiPerfil(desde: string, hasta: string): Observable<{ total: number; data: CantidadPorDia[] }> {
+    return this.http.get<{ total: number; data: CantidadPorDia[] }>(`${this.api}/profile-visits`, {
+      params: this.rango(desde, hasta),
+    });
+  }
+
+  // SPRINT 5: cantidad de me gusta otorgados por día
+  meGustaPorDia(desde: string, hasta: string): Observable<{ total: number; data: CantidadPorDia[] }> {
+    return this.http.get<{ total: number; data: CantidadPorDia[] }>(`${this.api}/likes-by-day`, {
       params: this.rango(desde, hasta),
     });
   }

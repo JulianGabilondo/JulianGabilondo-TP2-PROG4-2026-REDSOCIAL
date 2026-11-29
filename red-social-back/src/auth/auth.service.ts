@@ -7,6 +7,7 @@ import { CreateUserDto } from '../users/dto/create-user.dto';
 import { LoginDto } from './dto/login.dto';
 import { UserDocument } from '../users/schemas/user.schema';
 import type { JwtUser } from './jwt.strategy';
+import { ActivityService } from '../activity/activity.service';
 
 // Datos que viajan dentro del token
 interface TokenPayload {
@@ -22,6 +23,8 @@ export class AuthService {
     private usersService: UsersService,
     private cloudinaryService: CloudinaryService,
     private jwtService: JwtService,
+    // SPRINT 5: para registrar cada ingreso (login) de un usuario
+    private activityService: ActivityService,
   ) {}
 
   // SPRINT 1: registro
@@ -65,6 +68,9 @@ export class AuthService {
         'Tu usuario está deshabilitado y no está autorizado a ingresar a la aplicación. Comunicate con un administrador.',
       );
     }
+
+        // SPRINT 5: se registra el ingreso (para la estadística "ingresos por usuario")
+    await this.activityService.registrarIngreso(user._id.toString());
 
     return {
       message: 'Login exitoso',

@@ -45,6 +45,14 @@ export const routes: Routes = [
         path: 'perfil',
         loadComponent: () => import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
       },
+
+            // SPRINT 5: perfil de otro usuario (se llega con click en su nombre o su foto)
+      {
+        path: 'perfil/:id',
+        loadComponent: () =>
+          import('./pages/user-profile/user-profile.component').then((m) => m.UserProfileComponent),
+      },
+      
        // SPRINT 4: dashboard, solo para administradores
       { path: 'dashboard', pathMatch: 'full', redirectTo: 'dashboard/usuarios' },
       {

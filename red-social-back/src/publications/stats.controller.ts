@@ -1,6 +1,7 @@
-import { Controller, Get, HttpCode, HttpStatus, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, UseGuards } from '@nestjs/common';
 import { AdminGuard } from '../auth/admin.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { JwtUser } from '../auth/jwt.strategy';
 import { QueryStatsDto } from './dto/query-stats.dto';
 import { StatsService } from './stats.service';
 
@@ -30,5 +31,27 @@ export class StatsController {
   @HttpCode(HttpStatus.OK)
   comentariosPorPublicacion(@Query() query: QueryStatsDto) {
     return this.statsService.comentariosPorPublicacion(query);
+  }
+
+  // SPRINT 5: GET /api/stats/logins-by-user?from=2026-11-01&to=2026-11-15
+  @Get('logins-by-user')
+  @HttpCode(HttpStatus.OK)
+  ingresosPorUsuario(@Query() query: QueryStatsDto) {
+    return this.statsService.ingresosPorUsuario(query);
+  }
+
+  // SPRINT 5: GET /api/stats/profile-visits?from=2026-11-01&to=2026-11-15
+  // Visitas al perfil del administrador que consulta (solo de otros usuarios)
+  @Get('profile-visits')
+  @HttpCode(HttpStatus.OK)
+  visitasAMiPerfil(@Query() query: QueryStatsDto, @Req() req: { user: JwtUser }) {
+    return this.statsService.visitasAMiPerfil(query, req.user.userId);
+  }
+
+  // SPRINT 5: GET /api/stats/likes-by-day?from=2026-11-01&to=2026-11-15
+  @Get('likes-by-day')
+  @HttpCode(HttpStatus.OK)
+  meGustaPorDia(@Query() query: QueryStatsDto) {
+    return this.statsService.meGustaPorDia(query);
   }
 }

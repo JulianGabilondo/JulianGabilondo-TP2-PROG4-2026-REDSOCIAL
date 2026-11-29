@@ -1,0 +1,70 @@
+<a class="enlace-volver" routerLink="/publicaciones">← Volver a publicaciones</a>
+
+@if (cargando()) {
+  <section class="tarjeta vacio"><p>Cargando perfil...</p></section>
+} @else if (usuario(); as u) {
+  <section class="tarjeta">
+    <div class="perfil-cabecera">
+      @if (u.fotoPerfil) {
+        <img class="avatar" [src]="u.fotoPerfil" alt="Foto de perfil de {{ u.nombre }}" />
+      } @else {
+        <div class="avatar">{{ u.nombre.charAt(0) }}{{ u.apellido.charAt(0) }}</div>
+      }
+      <div>
+        <h1 class="nombre-perfil">{{ u.nombre }} {{ u.apellido }}</h1>
+        <p class="arroba">&#64;{{ u.nombreUsuario }}</p>
+        <span class="etiqueta">{{ u.perfil }}</span>
+        @if (!u.activo) {
+          <span class="estado">Deshabilitado</span>
+        }
+      </div>
+    </div>
+
+    <dl class="datos">
+      <div>
+        <dt>Correo</dt>
+        <dd>{{ u.correo }}</dd>
+      </div>
+      <div>
+        <dt>Fecha de nacimiento</dt>
+        <!-- Se fuerza UTC para que no se corra un día por la zona horaria -->
+        <dd>{{ u.fechaNacimiento | date: 'dd/MM/yyyy' : 'UTC' }} ({{ u.fechaNacimiento | edad }})</dd>
+      </div>
+      <div>
+        <dt>Descripción</dt>
+        <dd>{{ u.descripcion || 'Sin descripción' }}</dd>
+      </div>
+      <div>
+        <dt>En la red social</dt>
+        <dd>Se unió {{ u.createdAt | tiempoRelativo }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- SPRINT 5: últimas 3 publicaciones del usuario -->
+  <h2 class="subtitulo-seccion">Últimas publicaciones de {{ u.nombre }}</h2>
+
+  @if (cargandoPublicaciones()) {
+    <section class="tarjeta vacio"><p>Cargando publicaciones...</p></section>
+  } @else if (errorPublicaciones()) {
+    <section class="tarjeta vacio"><p class="error">{{ errorPublicaciones() }}</p></section>
+  } @else if (ultimas().length === 0) {
+    <section class="tarjeta vacio">
+      <div class="emoji">📝</div>
+      <p>{{ u.nombre }} todavía no publicó nada.</p>
+    </section>
+  } @else {
+    <!-- Es el mismo componente de siempre: si quien mira es administrador, tiene el botón "Eliminar (admin)" -->
+    @for (p of ultimas(); track p._id) {
+      <app-publication-card [publicacion]="p" (eliminada)="cargarPublicaciones()" />
+    }
+  }
+} @else if (noEncontrado()) {
+  <section class="tarjeta vacio">
+    <div class="emoji">🔍</div>
+    <h2>El usuario no existe</h2>
+    <p>Puede que haya sido deshabilitado. <a routerLink="/publicaciones">Volver al listado</a>.</p>
+  </section>
+} @else {
+  <section class="tarjeta vacio"><p class="error">{{ error() }}</p></section>
+}

@@ -26,6 +26,11 @@ export class UsersService {
     return this.http.get<UsuarioAdmin[]>(this.api);
   }
 
+    // SPRINT 5: GET /users/:id (perfil de otro usuario; al abrirlo, el back registra la visita)
+  obtenerPerfil(id: string): Observable<UsuarioAdmin> {
+    return this.http.get<UsuarioAdmin>(`${this.api}/${id}`);
+  }
+
   // POST /users (FormData porque incluye la foto de perfil)
   crear(datos: FormData): Observable<RespuestaUsuario> {
     return this.http.post<RespuestaUsuario>(this.api, datos);

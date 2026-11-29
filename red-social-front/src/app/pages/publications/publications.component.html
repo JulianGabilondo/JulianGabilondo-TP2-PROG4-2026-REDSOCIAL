@@ -61,19 +61,23 @@
   </section>
 } @else {
   @for (p of publicaciones(); track p._id) {
-    <app-publication-card [publicacion]="p" (eliminada)="cargar()" />
+    <app-publication-card [publicacion]="p" (eliminada)="quitar(p._id)" />
   }
 
-  <!-- SPRINT 2: paginación -->
-  <nav class="paginacion" aria-label="Paginación">
-    <button type="button" class="btn btn-ghost" [disabled]="pagina() === 1" (click)="irAPagina(pagina() - 1)">
-      ← Anterior
-    </button>
-    <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
-    <button type="button" class="btn btn-ghost" [disabled]="pagina() === totalPaginas()" (click)="irAPagina(pagina() + 1)">
-      Siguiente →
-    </button>
-  </nav>
+  <!-- SPRINT 5: scroll infinito. El "centinela" aparece al llegar al final de la lista y dispara la carga
+       de las siguientes publicaciones. Mientras carga (o si falló) no hay centinela, así no se piden de más. -->
+  @if (cargandoMas()) {
+    <p class="cargando-mas">Cargando más publicaciones...</p>
+  } @else if (errorMas()) {
+    <div class="cargando-mas">
+      <p class="error">No pudimos cargar más publicaciones.</p>
+      <button type="button" class="btn btn-ghost" (click)="cargarMas()">Reintentar</button>
+    </div>
+  } @else if (hayMas()) {
+    <div class="centinela" appScrollInfinito (alcanzado)="cargarMas()"></div>
+  } @else {
+    <p class="fin-lista">Llegaste al final: no hay más publicaciones.</p>
+  }
 }
 
 <app-modal [datos]="modal()" (cerrar)="modal.set(null)" />

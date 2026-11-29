@@ -7,11 +7,14 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
+import { ActivityModule } from '../activity/activity.module';
 
 @Module({
   imports: [
     UsersModule,
     CloudinaryModule,
+        // SPRINT 5: registro de ingresos
+    ActivityModule,
     // SPRINT 2: Passport, necesario para proteger rutas con el token
     PassportModule,
     // Firma los tokens con el secret del .env, vencen a los 15 minutos

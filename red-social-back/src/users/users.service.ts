@@ -62,6 +62,16 @@ export class UsersService {
     return this.userModel.findById(id).exec();
   }
 
+  // SPRINT 5: perfil de OTRO usuario (para la pantalla de perfil). Un usuario deshabilitado
+  // solo lo puede ver un administrador; para los demás es como si no existiera.
+  async findForProfile(id: string, rolDeQuienMira: string): Promise<UserDocument> {
+    const user = await this.userModel.findById(id);
+    if (!user || (user.activo === false && rolDeQuienMira !== 'administrador')) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    return user;
+  }
+
   // Edición del perfil del usuario logueado
   async updateProfile(
     id: string,
