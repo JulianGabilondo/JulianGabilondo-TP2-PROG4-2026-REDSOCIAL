@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Usuario } from './auth.service';
+import { AutorPublicacion } from './publications.service';
 
 // SPRINT 4: usuario tal como lo ve el administrador en el dashboard
 export interface UsuarioAdmin extends Usuario {
@@ -26,7 +27,14 @@ export class UsersService {
     return this.http.get<UsuarioAdmin[]>(this.api);
   }
 
-    // SPRINT 5: GET /users/:id (perfil de otro usuario; al abrirlo, el back registra la visita)
+  // SPRINT 6: GET /users/search?q= (buscar usuarios para compartir una publicación; cualquier usuario logueado)
+  buscar(texto: string): Observable<AutorPublicacion[]> {
+    const q = texto.trim();
+    const params = q ? new HttpParams().set('q', q) : new HttpParams();
+    return this.http.get<AutorPublicacion[]>(`${this.api}/search`, { params });
+  }
+
+  // SPRINT 5: GET /users/:id (perfil de otro usuario; al abrirlo, el back registra la visita)
   obtenerPerfil(id: string): Observable<UsuarioAdmin> {
     return this.http.get<UsuarioAdmin>(`${this.api}/${id}`);
   }

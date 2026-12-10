@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcryptjs';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { User, UserDocument } from './schemas/user.schema';
@@ -60,6 +60,29 @@ export class UsersService {
   // Busca un usuario por id
   findById(id: string): Promise<UserDocument | null> {
     return this.userModel.findById(id).exec();
+  }
+
+    // SPRINT 6: busca usuarios para elegir con quién compartir una publicación. Devuelve solo datos públicos,
+  // sin el usuario que busca y sin los usuarios deshabilitados. Sin texto, devuelve los primeros 20.
+  async search(q: string | undefined, excluirId: string) {
+    const filtro: Record<string, unknown> = {
+      _id: { $ne: new Types.ObjectId(excluirId) },
+      activo: { $ne: false },
+    };
+
+    const texto = (q ?? '').trim();
+    if (texto) {
+      // Se escapan los símbolos especiales para que se busque el texto tal cual
+      const regex = new RegExp(texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filtro.$or = [{ nombre: regex }, { apellido: regex }, { nombreUsuario: regex }];
+    }
+
+    return this.userModel
+      .find(filtro)
+      .sort({ nombre: 1, apellido: 1 })
+      .limit(20)
+      .select('nombre apellido nombreUsuario fotoPerfil')
+      .lean();
   }
 
   // SPRINT 5: perfil de OTRO usuario (para la pantalla de perfil). Un usuario deshabilitado

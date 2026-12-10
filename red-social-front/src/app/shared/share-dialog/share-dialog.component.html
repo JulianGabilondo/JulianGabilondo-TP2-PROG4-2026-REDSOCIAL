@@ -1,0 +1,69 @@
+<!-- Click en el fondo oscuro cierra la ventana -->
+<div class="modal-fondo" (click)="cerrar.emit()">
+  <div
+    class="modal modal-compartir"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="compartir-titulo"
+    (click)="$event.stopPropagation()"
+  >
+    <h3 id="compartir-titulo">Compartir publicación</h3>
+    @if (titulo()) {
+      <p class="ayuda compartir-titulo">«{{ titulo() | recortar: 60 }}»</p>
+    }
+
+    <input
+      #buscador
+      type="search"
+      class="input"
+      placeholder="Buscar por nombre o usuario..."
+      aria-label="Buscar usuario"
+      (input)="escribir($event)"
+    />
+
+    <div class="lista-usuarios" role="listbox" aria-label="Usuarios">
+      @if (buscando()) {
+        <p class="ayuda">Buscando...</p>
+      } @else if (errorBusqueda()) {
+        <p class="error">{{ errorBusqueda() }}</p>
+      } @else if (usuarios().length === 0) {
+        <p class="ayuda">No se encontraron usuarios.</p>
+      } @else {
+        @for (u of usuarios(); track u._id) {
+          <button
+            type="button"
+            role="option"
+            class="usuario-opcion"
+            [class.elegido]="elegido()?._id === u._id"
+            [attr.aria-selected]="elegido()?._id === u._id"
+            (click)="elegir(u)"
+          >
+            @if (u.fotoPerfil) {
+              <img class="avatar avatar-chico" [src]="u.fotoPerfil" alt="Foto de {{ u.nombre }}" />
+            } @else {
+              <div class="avatar avatar-chico">{{ u.nombre.charAt(0) }}{{ u.apellido.charAt(0) }}</div>
+            }
+            <span class="datos-usuario">
+              <strong>{{ u.nombre }} {{ u.apellido }}</strong>
+              <span class="ayuda">&#64;{{ u.nombreUsuario }}</span>
+            </span>
+            @if (elegido()?._id === u._id) {
+              <span class="marca">✓</span>
+            }
+          </button>
+        }
+      }
+    </div>
+
+    @if (errorEnvio()) {
+      <p class="error">{{ errorEnvio() }}</p>
+    }
+
+    <div class="modal-botones">
+      <button type="button" class="btn btn-ghost" (click)="cerrar.emit()">Cancelar</button>
+      <button type="button" class="btn btn-primary" [disabled]="!elegido() || enviando()" (click)="compartir()">
+        {{ enviando() ? 'Compartiendo...' : 'Compartir' }}
+      </button>
+    </div>
+  </div>
+</div>

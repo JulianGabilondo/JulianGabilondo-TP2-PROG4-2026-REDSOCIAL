@@ -47,6 +47,9 @@
   <select id="orden" class="input" (change)="cambiarOrden($event)">
     <option value="fecha" [selected]="orden() === 'fecha'">Más recientes</option>
     <option value="meGusta" [selected]="orden() === 'meGusta'">Más me gusta</option>
+     <!-- SPRINT 6: dos ordenamientos nuevos -->
+    <option value="guardados" [selected]="orden() === 'guardados'">Más guardadas</option>
+    <option value="compartidos" [selected]="orden() === 'compartidos'">Más compartidas</option>
   </select>
 </div>
 

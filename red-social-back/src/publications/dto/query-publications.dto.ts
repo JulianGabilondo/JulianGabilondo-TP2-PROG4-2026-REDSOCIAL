@@ -18,10 +18,13 @@ export class QueryPublicationsDto {
   @Min(0)
   offset: number = 0;
 
-  // Ordenamiento: por fecha (default) o por cantidad de me gusta
+  // Ordenamiento: por fecha (default), por cantidad de me gusta,
+  // SPRINT 6: por cantidad de veces que se guardó o por cantidad de veces que se compartió
   @IsOptional()
-  @IsIn(['fecha', 'meGusta'], { message: 'sort debe ser "fecha" o "meGusta"' })
-  sort: 'fecha' | 'meGusta' = 'fecha';
+  @IsIn(['fecha', 'meGusta', 'guardados', 'compartidos'], {
+    message: 'sort debe ser "fecha", "meGusta", "guardados" o "compartidos"',
+  })
+  sort: 'fecha' | 'meGusta' | 'guardados' | 'compartidos' = 'fecha';
 
   // Filtra las publicaciones de un usuario en particular
   @IsOptional()

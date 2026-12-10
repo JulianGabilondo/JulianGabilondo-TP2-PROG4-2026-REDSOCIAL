@@ -2,7 +2,7 @@
 
 <article class="publicacion" [class.grande]="grande()">
   <header class="publicacion-cabecera">
-       <!-- SPRINT 5: la foto y el nombre llevan al perfil del autor -->
+    <!-- SPRINT 5: la foto y el nombre llevan al perfil del autor -->
     <a class="enlace-autor" [routerLink]="enlaceAutor()" [attr.aria-label]="'Ver el perfil de ' + p.usuario.nombre">
       @if (p.usuario.fotoPerfil) {
         <img class="avatar avatar-chico" [src]="p.usuario.fotoPerfil" alt="Foto de {{ p.usuario.nombre }}" />
@@ -16,7 +16,7 @@
       <span>&#64;{{ p.usuario.nombreUsuario }} · {{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
     </div>
 
-     <!-- SPRINT 4: el autor o un administrador pueden eliminarla -->
+    <!-- SPRINT 4: el autor o un administrador pueden eliminarla -->
     @if (puedeEliminar()) {
       <button type="button" class="btn btn-ghost btn-chico" [disabled]="procesando()" (click)="pedirConfirmacion()">
         {{ esMia() ? 'Eliminar' : 'Eliminar (admin)' }}
@@ -41,7 +41,23 @@
     >
       {{ leGusta() ? '♥' : '♡' }} Me gusta
     </button>
-    <span class="contador">{{ cantidad() }}</span>
+    <span class="contador" title="Me gusta">{{ cantidad() }}</span>
+
+    <!-- SPRINT 6: guardar (indica si ya está guardada) y compartir, cada uno con su contador -->
+    <button
+      type="button"
+      class="btn-accion"
+      [class.activo]="guardada()"
+      [attr.aria-pressed]="guardada()"
+      [disabled]="procesando()"
+      (click)="alternarGuardado()"
+    >
+      {{ guardada() ? '🔖 Guardada' : '🔖 Guardar' }}
+    </button>
+    <span class="contador" title="Veces que se guardó">{{ cantidadGuardados() }}</span>
+
+    <button type="button" class="btn-accion" (click)="abrirCompartir()">↗ Compartir</button>
+    <span class="contador" title="Veces que se compartió">{{ cantidadCompartidos() }}</span>
 
     <!-- SPRINT 3: enlace a la página de la publicación con sus comentarios -->
     @if (!grande()) {
@@ -51,3 +67,13 @@
 </article>
 
 <app-modal [datos]="modal()" (cerrar)="modal.set(null)" (aceptar)="confirmarEliminacion()" />
+
+<!-- SPRINT 6: ventana para elegir con qué usuario compartir (solo existe mientras está abierta) -->
+@if (compartiendo()) {
+  <app-share-dialog
+    [publicacionId]="p._id"
+    [titulo]="p.titulo"
+    (cerrar)="cerrarCompartir()"
+    (compartida)="alCompartir($event)"
+  />
+}

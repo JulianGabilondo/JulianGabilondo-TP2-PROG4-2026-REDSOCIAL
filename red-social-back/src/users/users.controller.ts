@@ -13,6 +13,7 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  Query,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AdminGuard } from '../auth/admin.guard';
@@ -24,6 +25,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UsersService } from './users.service';
 import { ActivityService } from '../activity/activity.service';
+import { SearchUsersDto } from './dto/search-users.dto';
 
 // Todas las rutas de usuarios exigen token válido (401 si no). Las de administración
 // (SPRINT 4) exigen además que el token sea de un administrador (403 si no).
@@ -35,6 +37,14 @@ export class UsersController {
     // SPRINT 5: para registrar las visitas a los perfiles
     private activityService: ActivityService,
   ) {}
+
+  // SPRINT 6: GET /api/users/search?q=ana  (buscar usuarios para compartir una publicación)
+  // IMPORTANTE: va antes de ":id", si no "search" se interpretaría como un id.
+  @Get('search')
+  @HttpCode(HttpStatus.OK)
+  search(@Query() { q }: SearchUsersDto, @Req() req: { user: JwtUser }) {
+    return this.usersService.search(q, req.user.userId);
+  }
 
   // GET /api/users/me: datos actuales del usuario logueado
   @Get('me')

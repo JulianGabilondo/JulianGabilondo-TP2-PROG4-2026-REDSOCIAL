@@ -1,0 +1,41 @@
+<h1 class="titulo-pagina">Guardados</h1>
+
+@if (lista.cargando()) {
+  <section class="tarjeta vacio"><p>Cargando tus publicaciones guardadas...</p></section>
+} @else if (lista.error()) {
+  <section class="tarjeta vacio">
+    <p class="error">{{ lista.error() }}</p>
+    <button type="button" class="btn btn-ghost btn-auto" (click)="lista.reiniciar()">Reintentar</button>
+  </section>
+} @else if (lista.items().length === 0) {
+  <section class="tarjeta vacio">
+    <div class="emoji">🔖</div>
+    <h2>Todavía no guardaste ninguna publicación</h2>
+    <p>
+      Tocá <strong>🔖 Guardar</strong> en una publicación para encontrarla acá después.
+      <a routerLink="/publicaciones">Ir a Publicaciones</a>.
+    </p>
+  </section>
+} @else {
+  @for (p of lista.items(); track p._id) {
+    <app-publication-card
+      [publicacion]="p"
+      (guardadaCambio)="alCambiarGuardado(p, $event)"
+      (eliminada)="lista.quitar(p._id)"
+    />
+  }
+
+  <!-- Scroll infinito (igual que en Publicaciones) -->
+  @if (lista.cargandoMas()) {
+    <p class="cargando-mas">Cargando más publicaciones...</p>
+  } @else if (lista.errorMas()) {
+    <div class="cargando-mas">
+      <p class="error">No pudimos cargar más publicaciones.</p>
+      <button type="button" class="btn btn-ghost" (click)="lista.cargarMas()">Reintentar</button>
+    </div>
+  } @else if (lista.hayMas()) {
+    <div class="centinela" appScrollInfinito (alcanzado)="lista.cargarMas()"></div>
+  } @else {
+    <p class="fin-lista">Llegaste al final: no hay más publicaciones guardadas.</p>
+  }
+}
