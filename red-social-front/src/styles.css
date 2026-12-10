@@ -444,3 +444,70 @@ a.enlace-autor:has(.avatar):hover { text-decoration: none; opacity: 0.85; }
 .centinela { height: 1px; }
 .cargando-mas { text-align: center; color: var(--muted); padding: 24px 0; }
 .fin-lista { text-align: center; color: var(--muted); padding: 24px 0 8px; font-size: 0.9rem; }
+
+/* ---------- SPRINT 6: guardar y compartir ---------- */
+.publicacion-pie { flex-wrap: wrap; }
+
+.btn-accion {
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn-accion:hover:not(:disabled) { background: var(--bg); }
+.btn-accion.activo { background: #e0e7ff; border-color: #a5b4fc; color: var(--primary-dark); }
+.btn-accion:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Ventana para elegir con quién compartir */
+.modal-compartir { max-width: 460px; text-align: left; }
+.modal-compartir h3 { margin: 0 0 4px; }
+.compartir-titulo { margin: 0 0 12px; }
+.lista-usuarios {
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 12px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+}
+.lista-usuarios > p { margin: 0; padding: 16px; text-align: center; }
+.usuario-opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.usuario-opcion:last-child { border-bottom: none; }
+.usuario-opcion:hover { background: var(--bg); }
+.usuario-opcion.elegido { background: #eef2ff; }
+.usuario-opcion .datos-usuario { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.usuario-opcion .marca { color: var(--primary); font-weight: 700; }
+.modal-compartir .error { margin: 0 0 12px; }
+
+/* Pantalla "Compartidos conmigo": quién compartió cada publicación */
+.compartida-por { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.compartida-etiqueta { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.chip-usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.chip-usuario:hover { background: #eef2ff; text-decoration: none; }
+.chip-usuario span { color: var(--muted); }

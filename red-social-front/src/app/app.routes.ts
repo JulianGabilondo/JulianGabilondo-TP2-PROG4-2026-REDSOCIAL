@@ -71,6 +71,16 @@ export const routes: Routes = [
             (m) => m.DashboardEstadisticasComponent,
           ),
       },
+            // SPRINT 6: publicaciones guardadas y compartidas conmigo
+      {
+        path: 'guardados',
+        loadComponent: () => import('./pages/guardados/guardados.component').then((m) => m.GuardadosComponent),
+      },
+      {
+        path: 'compartidos',
+        loadComponent: () =>
+          import('./pages/compartidos/compartidos.component').then((m) => m.CompartidosComponent),
+      },
     ],
   },
 

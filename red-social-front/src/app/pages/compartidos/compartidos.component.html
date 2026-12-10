@@ -1,0 +1,52 @@
+<h1 class="titulo-pagina">Compartidos conmigo</h1>
+
+@if (lista.cargando()) {
+  <section class="tarjeta vacio"><p>Cargando las publicaciones que compartieron con vos...</p></section>
+} @else if (lista.error()) {
+  <section class="tarjeta vacio">
+    <p class="error">{{ lista.error() }}</p>
+    <button type="button" class="btn btn-ghost btn-auto" (click)="lista.reiniciar()">Reintentar</button>
+  </section>
+} @else if (lista.items().length === 0) {
+  <section class="tarjeta vacio">
+    <div class="emoji">↗</div>
+    <h2>Nadie te compartió una publicación todavía</h2>
+    <p>
+      Cuando alguien te comparta una publicación, la vas a ver acá junto con su nombre.
+      <a routerLink="/publicaciones">Ir a Publicaciones</a>.
+    </p>
+  </section>
+} @else {
+  @for (p of lista.items(); track p._id) {
+    <!-- Quién (o quiénes) compartió esta publicación con vos, el más reciente primero -->
+    <div class="compartida-por">
+      <span class="compartida-etiqueta">Compartida por</span>
+      @for (c of p.compartidoPor; track c.usuario._id) {
+        <a class="chip-usuario" [routerLink]="enlaceDe(c.usuario)">
+          @if (c.usuario.fotoPerfil) {
+            <img class="avatar avatar-chico" [src]="c.usuario.fotoPerfil" alt="Foto de {{ c.usuario.nombre }}" />
+          } @else {
+            <div class="avatar avatar-chico">{{ c.usuario.nombre.charAt(0) }}{{ c.usuario.apellido.charAt(0) }}</div>
+          }
+          <strong>{{ c.usuario.nombre }} {{ c.usuario.apellido }}</strong>
+          <span>&#64;{{ c.usuario.nombreUsuario }} · {{ c.fecha | tiempoRelativo }}</span>
+        </a>
+      }
+    </div>
+    <app-publication-card [publicacion]="p" (eliminada)="lista.quitar(p._id)" />
+  }
+
+  <!-- Scroll infinito (igual que en Publicaciones) -->
+  @if (lista.cargandoMas()) {
+    <p class="cargando-mas">Cargando más publicaciones...</p>
+  } @else if (lista.errorMas()) {
+    <div class="cargando-mas">
+      <p class="error">No pudimos cargar más publicaciones.</p>
+      <button type="button" class="btn btn-ghost" (click)="lista.cargarMas()">Reintentar</button>
+    </div>
+  } @else if (lista.hayMas()) {
+    <div class="centinela" appScrollInfinito (alcanzado)="lista.cargarMas()"></div>
+  } @else {
+    <p class="fin-lista">Llegaste al final: no hay más publicaciones compartidas.</p>
+  }
+}
